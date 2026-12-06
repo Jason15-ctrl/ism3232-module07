@@ -85,3 +85,24 @@ def test_reject_changes_nothing_and_cannot_be_approved_later(tmp_path):
     assert appointment["appointment_time"] == "2026-12-01 10:00"
     assert database.approve_request(db_file, 1) == ("Request 1 is already rejected.")
     assert database.waiting_requests(db_file) == []
+
+
+def test_appointment_status_report(tmp_path):
+    db_file = make_db(tmp_path)
+    report = database.appointment_status_report(db_file)
+    assert report == [
+        {"status": "confirmed", "appointments": 4},
+        {"status": "pending", "appointments": 1},
+    ]
+
+
+def test_set_service_price(tmp_path):
+    db_file = make_db(tmp_path)
+    database.set_service_price(db_file, "manicure", 25.00)
+    assert database.find_service(db_file, "manicure")["price"] == 25.00
+
+
+def test_set_service_price_leaves_other_rows(tmp_path):
+    db_file = make_db(tmp_path)
+    database.set_service_price(db_file, "manicure", 25.00)
+    assert database.find_service(db_file, "pedicure")["price"] == 35.00

@@ -143,3 +143,21 @@ def all_appointments(db_file):
         db_file,
         "SELECT * FROM appointments ORDER BY appointment_id",
     )
+
+
+def appointment_status_report(db_file):
+    """Return how many appointments have each status."""
+    sql = (
+        "SELECT status, COUNT(*) AS appointments "
+        "FROM appointments GROUP BY status ORDER BY status"
+    )
+    return query_all(db_file, sql)
+
+
+def set_service_price(db_file, name, price):
+    """Update the price of a salon service."""
+    change(
+        db_file,
+        "UPDATE services SET price = ? WHERE name = ?",
+        (price, name),
+    )
