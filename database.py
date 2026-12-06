@@ -161,3 +161,14 @@ def set_service_price(db_file, name, price):
         "UPDATE services SET price = ? WHERE name = ?",
         (price, name),
     )
+
+
+def reset_database(db_file):
+    """Delete all three tables, then build them again from schema.sql."""
+    conn = sqlite3.connect(db_file)
+    conn.execute("DROP TABLE IF EXISTS change_requests")
+    conn.execute("DROP TABLE IF EXISTS services")
+    conn.execute("DROP TABLE IF EXISTS appointments")
+    conn.commit()
+    conn.close()
+    create_tables(db_file)
